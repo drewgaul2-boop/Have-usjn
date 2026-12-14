@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game Wrapper</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      background: #111318;
+      color: #f3f4f6;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding: 10px 12px;
+      background: #1a1e26;
+      border-bottom: 1px solid #2b313c;
+    }
+    .bar input {
+      flex: 1 1 240px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid #394150;
+      background: #0f1116;
+      color: #fff;
+      font-size: 14px;
+    }
+    .bar button {
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid #394150;
+      background: #252b36;
+      color: #fff;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .bar button:hover { background: #323a48; }
+    iframe {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #000;
+    }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <button type="button" data-url="https://shellshock.io">Shell Shockers</button>
+    <button type="button" data-url="https://krunker.io">Krunker</button>
+    <button type="button" data-url="https://venge.io">Venge.io</button>
+    <input id="urlInput" type="url" placeholder="https://example.com" />
+    <button id="loadBtn" type="button">Load in Frame</button>
+    <button id="openTabBtn" type="button">Open Direct</button>
+  </div>
+  <iframe
+    id="gameFrame"
+    src="https://shellshock.io"
+    title="Game Frame"
+    allow="autoplay; fullscreen; pointer-lock; clipboard-write"
+    allowfullscreen
+  ></iframe>
+
+  <script>
+    const frame = document.getElementById('gameFrame');
+    const input = document.getElementById('urlInput');
+    const loadBtn = document.getElementById('loadBtn');
+    const openTabBtn = document.getElementById('openTabBtn');
+
+    function normalizeUrl(raw) {
+      const trimmed = raw.trim();
+      if (!trimmed) return null;
+      const withScheme = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+      try {
+        const parsed = new URL(withScheme);
+        if (!['http:', 'https:'].includes(parsed.protocol)) return null;
+        return parsed.href;
+      } catch {
+        return null;
+      }
+    }
+
+    function loadUrl(raw) {
+      const clean = normalizeUrl(raw);
+      if (!clean) return;
+      input.value = clean;
+      frame.src = clean;
+    }
+
+    document.querySelectorAll('.bar button[data-url]').forEach((btn) => {
+      btn.addEventListener('click', () => loadUrl(btn.dataset.url));
+    });
+
+    loadBtn.addEventListener('click', () => loadUrl(input.value));
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') loadUrl(input.value);
+    });
+
+    openTabBtn.addEventListener('click', () => {
+      const clean = normalizeUrl(input.value || frame.src);
+      if (clean) window.open(clean, '_blank', 'noopener,noreferrer');
+    });
+  </script>
+</body>
+</html>
